@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Comidas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Comidas compartidas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Comidas compartidas</p>
+        <h1>Saldos</h1>
+      </div>
+      <button class="icon-button" id="exportBtn" type="button" aria-label="Compartir resumen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+      </button>
+    </header>
+
+    <section class="balance-strip" aria-label="Resumen">
+      <div>
+        <span>Total registrado</span>
+        <strong id="totalSpent">0,00 €</strong>
+      </div>
+      <div>
+        <span>Próximo pago</span>
+        <strong id="nextPayer">Sin datos</strong>
+      </div>
+    </section>
+
+    <section class="quick-form" aria-label="Nuevo gasto">
+      <div class="section-title">
+        <h2 id="formTitle">Nuevo gasto</h2>
+        <button class="text-button" id="resetFormBtn" type="button">Limpiar</button>
+      </div>
+
+      <form id="expenseForm">
+        <label class="field">
+          <span>Importe</span>
+          <input id="amountInput" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Pagó</span>
+            <select id="payerSelect" required></select>
+          </label>
+          <label class="field">
+            <span>Tipo</span>
+            <select id="typeSelect">
+              <option>Comida</option>
+              <option>Cafés</option>
+              <option>Bebidas</option>
+              <option>Otro</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Concepto</span>
+          <input id="titleInput" autocomplete="off" maxlength="42" placeholder="Restaurante, bar, ronda...">
+        </label>
+
+        <label class="field">
+          <span>Fecha</span>
+          <input id="dateInput" type="date" required>
+        </label>
+
+        <div class="field">
+          <div class="field-heading">
+            <span>Asistieron y comparten</span>
+            <button class="text-button" id="allPeopleBtn" type="button">Todos</button>
+          </div>
+          <div class="chip-grid" id="participantsList"></div>
+        </div>
+
+        <button class="primary-button" id="submitExpenseBtn" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>Guardar gasto</span>
+        </button>
+      </form>
+    </section>
+
+    <nav class="tabs" aria-label="Vistas">
+      <button class="tab is-active" type="button" data-view="balances">Saldos</button>
+      <button class="tab" type="button" data-view="history">Historial</button>
+      <button class="tab" type="button" data-view="people">Personas</button>
+    </nav>
+
+    <section class="panel is-active" id="balancesView">
+      <form class="compensation-form" id="compensationForm">
+        <div class="section-title">
+          <h2>Registrar compensación</h2>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Paga</span>
+            <select id="compFromSelect" required></select>
+          </label>
+          <label class="field">
+            <span>Recibe</span>
+            <select id="compToSelect" required></select>
+          </label>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Importe</span>
+            <input id="compAmountInput" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+          </label>
+          <label class="field">
+            <span>Fecha</span>
+            <input id="compDateInput" type="date" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Nota</span>
+          <input id="compNoteInput" autocomplete="off" maxlength="42" placeholder="Bizum, efectivo, próxima comida...">
+        </label>
+        <button class="secondary-button" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11"/><path d="M15 4l3 3-3 3"/><path d="M17 17H6"/><path d="M9 14l-3 3 3 3"/></svg>
+          Guardar compensación
+        </button>
+      </form>
+
+      <div class="section-title">
+        <h2>Quién debe a quién</h2>
+        <button class="text-button danger" id="clearDataBtn" type="button">Borrar todo</button>
+      </div>
+      <div class="settlements" id="settlementsList"></div>
+      <div class="group-balances" id="groupBalances"></div>
+      <div class="person-balances" id="personBalances"></div>
+    </section>
+
+    <section class="panel" id="historyView">
+      <div class="section-title">
+        <h2>Historial</h2>
+        <button class="text-button" id="copyHistoryBtn" type="button">Copiar</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="panel" id="peopleView">
+      <div class="section-title">
+        <h2>Personas</h2>
+      </div>
+      <form class="add-person" id="personForm">
+        <label class="field">
+          <span>Nombre</span>
+          <input id="personNameInput" autocomplete="off" maxlength="24" placeholder="Invitado">
+        </label>
+        <label class="field">
+          <span>Grupo</span>
+          <select id="personGroupInput">
+            <option value="Nuestra pareja">Nuestra pareja</option>
+            <option value="Otra pareja">Otra pareja</option>
+            <option value="Sin pareja">Sin pareja</option>
+          </select>
+        </label>
+        <button class="secondary-button" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Añadir
+        </button>
+      </form>
+      <div class="people-list" id="peopleList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=8"></script>
+</body>
+</html>
